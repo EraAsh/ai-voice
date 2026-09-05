@@ -454,7 +454,7 @@
 <body>
     <div class="container">
         <h1>🎙️ AI 语音合成工作台</h1>
-        <p class="subtitle">支持声音克隆、多音色选择 | 兼容 FastAPI 接口</p>
+        <p class="subtitle">支持声音克隆、多音色选择 | VoxCPM 2.0 引擎</p>
 
         <div class="tabs">
             <button class="tab active" onclick="switchTab('basic')">🎵 基础TTS</button>
@@ -528,6 +528,40 @@
                 </div>
             </div>
 
+            <div class="form-group">
+                <label style="font-weight: 600; margin-bottom: 10px; display: block;">⚡ VoxCPM 2.0 高级参数</label>
+                <div class="control-item" style="margin-bottom: 12px;">
+                    <label for="stabilityMode">🎚️ 稳定性模式</label>
+                    <select id="stabilityMode" style="width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px;">
+                        <option value="high" selected>高稳定 (推荐,减少复读和杂音)</option>
+                        <option value="balanced">均衡</option>
+                        <option value="fast">快速 (质量略低)</option>
+                    </select>
+                </div>
+                <div class="control-item" style="margin-bottom: 12px;">
+                    <label for="emotionMode">😊 情感控制</label>
+                    <select id="emotionMode" style="width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px;">
+                        <option value="off" selected>关闭 (音高最稳定)</option>
+                        <option value="auto">自动检测</option>
+                        <option value="happy">开心</option>
+                        <option value="sad">难过</option>
+                        <option value="angry">生气</option>
+                        <option value="surprised">惊讶</option>
+                        <option value="excited">兴奋</option>
+                        <option value="calm">平静</option>
+                        <option value="serious">严肃</option>
+                        <option value="neutral">中性</option>
+                    </select>
+                </div>
+                <div class="switch-container">
+                    <label class="switch">
+                        <input type="checkbox" id="sentenceSplitCheck" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <span>📖 长文本分句合成 (降低幻听/复读概率)</span>
+                </div>
+            </div>
+
             <div class="btn-container">
                 <button class="btn-primary" id="generateBtn" onclick="generateVoice()">
                     🎵 生成语音
@@ -537,7 +571,7 @@
                 </button>
             </div>
 
-            <audio id="audioPlayer" class="audio-player" controls></audio>
+            <audio id="audioPlayer" class="audio-player" controls playsinline preload="metadata"></audio>
         </div>
 
         <!-- 声音克隆 -->
@@ -571,7 +605,7 @@
                 <!-- 波形可视化和裁剪功能 -->
                 <div id="audioPreviewContainer" class="waveform-container">
                     <h4 style="margin-bottom: 10px; color: #667eea;">🎵 录制的音频 & 波形裁剪</h4>
-                    <audio id="recordedAudioPlayer" controls style="width: 100%; margin-bottom: 10px;"></audio>
+                    <audio id="recordedAudioPlayer" controls playsinline preload="metadata" style="width: 100%; margin-bottom: 10px;"></audio>
                     
                     <!-- 波形Canvas容器 -->
                     <div style="position: relative; margin-bottom: 5px;">
@@ -663,6 +697,25 @@
                 </small>
             </div>
 
+            <div class="form-group">
+                <label style="font-weight: 600; margin-bottom: 10px; display: block;">⚡ VoxCPM 2.0 高级参数</label>
+                <div class="switch-container" style="margin-bottom: 10px;">
+                    <label class="switch">
+                        <input type="checkbox" id="cloneSentenceSplitCheck" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <span>📖 长文本分句合成 (降低幻听/复读概率)</span>
+                </div>
+                <div class="control-item" style="margin-bottom: 12px;">
+                    <label for="cloneStabilityMode">🎚️ 稳定性模式</label>
+                    <select id="cloneStabilityMode" style="width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px;">
+                        <option value="high" selected>高稳定 (推荐,减少复读和杂音)</option>
+                        <option value="balanced">均衡</option>
+                        <option value="fast">快速 (质量略低)</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="controls">
                 <div class="control-item">
                     <label for="cloneCfgValue">🎛️ CFG值</label>
@@ -696,7 +749,7 @@
             <div id="generatedAudioContainer" class="custom-audio-player">
                 <h4 style="margin-bottom: 15px; color: #667eea;">🎵 生成的语音</h4>
                 <canvas id="outputWaveform" style="width: 100%; height: 80px; background: #fff; border-radius: 8px; margin-bottom: 10px; border: 2px solid #e0e0e0;"></canvas>
-                <audio id="cloneAudioPlayer" controls style="width: 100%;"></audio>
+                <audio id="cloneAudioPlayer" controls playsinline preload="metadata" style="width: 100%;"></audio>
                 <div style="margin-top: 10px; font-size: 13px; color: #666; padding: 8px; background: #e7f3ff; border-radius: 6px;">
                     ✨ 语音生成成功! 可以播放试听或下载保存
                 </div>
@@ -714,7 +767,7 @@
                         type="text"
                         id="apiUrl"
                         value=""
-                        placeholder="例如: https://voxapi.733355.xyz:55"
+                        placeholder="例如: https://tts.example.cn 或 http://198.51.100.22"
                     >
                     <small style="color: #666; margin-top: 5px; display: block;">
                         💡 只需填写基础域名，系统会自动选择正确的API端点
@@ -723,14 +776,14 @@
 
                 <div class="form-group">
                     <label for="apiKey">🔑 API密钥 (可选)</label>
-                    <input 
-                        type="text" 
-                        id="apiKey" 
+                    <input
+                        type="text"
+                        id="apiKey"
                         value=""
                         placeholder="如果API启用了保护，请填写密钥"
                     >
                     <small style="color: #666; margin-top: 5px; display: block;">
-                        💡 提示：如果您的API服务器启用了密钥保护，请在此填写
+                        💡 提示：未开启API保护时无需填写
                     </small>
                 </div>
 
@@ -775,11 +828,35 @@
         let recordedAudioBlob = null;
         let isRecording = false;
 
+        function resumeAudioContext() {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume().catch(() => {});
+            }
+        }
+
+        function getApiConfigOrWarn() {
+            const apiUrlRaw = localStorage.getItem('voxcpm_api_url');
+            const apiKey = localStorage.getItem('voxcpm_api_key');
+
+            if (!apiUrlRaw) {
+                showStatus('⚠️ 请先在"API配置"标签页配置API地址', 'error');
+                switchTab('config');
+                return null;
+            }
+
+            return {
+                apiUrl: normalizeUrl(apiUrlRaw),
+                apiKey: apiKey
+            };
+        }
+
         // 页面加载时检查配置
         window.addEventListener('load', () => {
             loadConfig();
             checkAPIConfig();
             loadCustomVoices(); // 加载自定义音色
+            document.addEventListener('touchstart', resumeAudioContext, { once: true });
+            document.addEventListener('click', resumeAudioContext, { once: true });
             console.log('AI 语音合成工作台已加载');
         });
 
@@ -815,7 +892,7 @@
             const apiUrl = localStorage.getItem('voxcpm_api_url');
             const apiKey = localStorage.getItem('voxcpm_api_key');
             
-            if (!apiUrl) return;
+            if (!apiUrl || !apiKey) return;
             
             try {
                 const baseUrl = normalizeUrl(apiUrl);
@@ -859,8 +936,13 @@
         // 检查API配置
         function checkAPIConfig() {
             const apiUrl = localStorage.getItem('voxcpm_api_url');
+            const apiKey = localStorage.getItem('voxcpm_api_key');
             if (!apiUrl) {
                 showStatus('⚠️ 请先在"API配置"标签页配置API地址', 'warning');
+                return;
+            }
+            if (!apiKey) {
+                showStatus('⚠️ API密钥未填写，无法进行TTS/ASR操作', 'warning');
             }
         }
 
@@ -886,6 +968,11 @@
             
             if (!apiUrl) {
                 showStatus('⚠️ API地址不能为空', 'error');
+                return;
+            }
+
+            if (!apiKey) {
+                showStatus('⚠️ API密钥不能为空', 'error');
                 return;
             }
             
@@ -928,22 +1015,17 @@
             const apiKey = localStorage.getItem('voxcpm_api_key');
             
             document.getElementById('currentApiUrl').textContent = apiUrl || '未配置';
-            document.getElementById('currentApiKey').textContent = apiKey ? 
-                apiKey.substring(0, 10) + '...' : '未设置';
+            document.getElementById('currentApiKey').textContent = apiKey ?
+                apiKey.substring(0, 10) + '...' : '未设置(必填)';
         }
 
         // 测试API连接
         async function testConnection() {
-            let apiUrl = localStorage.getItem('voxcpm_api_url');
-            const apiKey = localStorage.getItem('voxcpm_api_key');
-            
-            if (!apiUrl) {
-                showStatus('⚠️ 请先配置API地址', 'error');
-                return;
-            }
-            
-            // 规范化URL并构建TTS端点
-            apiUrl = normalizeUrl(apiUrl);
+            const config = getApiConfigOrWarn();
+            if (!config) return;
+
+            const apiUrl = config.apiUrl;
+            const apiKey = config.apiKey;
             const ttsUrl = `${apiUrl}/api/v1/tts/audio`;
             
             const testResult = document.getElementById('testResult');
@@ -978,27 +1060,42 @@
 
         // 切换标签页
         function switchTab(tabName) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             
-            event.target.classList.add('active');
+            const activeTab = Array.from(tabs).find(t => {
+                const handler = t.getAttribute('onclick');
+                return handler && handler.includes(`'${tabName}'`);
+            });
+            if (activeTab) activeTab.classList.add('active');
             document.getElementById(tabName + '-tab').classList.add('active');
         }
 
         // 处理音频上传
         function handleAudioUpload(input) {
-            const fileName = input.files[0] ? input.files[0].name : '点击选择音频文件';
+            const file = input.files[0];
+            const fileName = file ? file.name : '点击选择音频文件';
             document.getElementById('audioFileName').textContent = fileName;
+
+            resumeAudioContext();
             
             // 清除录音数据
             recordedAudioBlob = null;
-            document.getElementById('recordedAudioPlayer').style.display = 'none';
-            document.getElementById('playRecordBtn').style.display = 'none';
+            const player = document.getElementById('recordedAudioPlayer');
+            const playBtn = document.getElementById('playRecordBtn');
+            player.style.display = 'none';
+            playBtn.style.display = 'none';
             
             // 如果开关开启，自动执行识别
-            if (input.files[0]) {
+            if (file) {
+                player.src = URL.createObjectURL(file);
+                player.style.display = 'block';
+                playBtn.style.display = 'block';
+                playBtn.textContent = '▶️ 播放参考音频';
+
                 // 加载波形
-                loadAudioForWaveform(input.files[0]);
+                loadAudioForWaveform(file);
                 
                 if (document.getElementById('autoRecognizeSwitch').checked) {
                     autoRecognizeAudio();
@@ -1021,6 +1118,7 @@
         // 开始录音
         async function startRecording() {
             try {
+                resumeAudioContext();
                 const stream = await navigator.mediaDevices.getUserMedia({
                     audio: {
                         sampleRate: 16000,
@@ -1072,7 +1170,9 @@
                         player.src = audioUrl;
                         player.style.display = 'block';
                         
-                        document.getElementById('playRecordBtn').style.display = 'block';
+                        const playBtn = document.getElementById('playRecordBtn');
+                        playBtn.style.display = 'block';
+                        playBtn.textContent = '▶️ 播放录音';
                         document.getElementById('audioFileName').textContent = '🎤 已录制音频 (WAV格式)';
                         
                         showRecordingStatus('✅ 录音完成！可以播放试听或直接使用', 'success');
@@ -1097,7 +1197,9 @@
                         player.src = audioUrl;
                         player.style.display = 'block';
                         
-                        document.getElementById('playRecordBtn').style.display = 'block';
+                        const playBtn = document.getElementById('playRecordBtn');
+                        playBtn.style.display = 'block';
+                        playBtn.textContent = '▶️ 播放录音';
                         document.getElementById('audioFileName').textContent = '🎤 已录制音频';
                         
                         showRecordingStatus('✅ 录音完成！(原始格式)', 'success');
@@ -1157,9 +1259,10 @@
 
         // 播放录音
         function playRecording() {
+            resumeAudioContext();
             const player = document.getElementById('recordedAudioPlayer');
             if (player.paused) {
-                player.play();
+                player.play().catch(() => {});
             } else {
                 player.pause();
             }
@@ -1184,14 +1287,11 @@
                 return;
             }
 
-            let apiUrl = localStorage.getItem('voxcpm_api_url');
-            if (!apiUrl) {
-                showStatus('⚠️ 请先配置API地址', 'error');
-                return;
-            }
+            const config = getApiConfigOrWarn();
+            if (!config) return;
 
-            const apiKey = localStorage.getItem('voxcpm_api_key');
-            apiUrl = normalizeUrl(apiUrl);
+            const apiUrl = config.apiUrl;
+            const apiKey = config.apiKey;
             const asrUrl = `${apiUrl}/api/v1/asr`;
             
             showStatus('🎤 正在识别录音内容...', 'loading');
@@ -1229,14 +1329,11 @@
                 return;
             }
 
-            let apiUrl = localStorage.getItem('voxcpm_api_url');
-            if (!apiUrl) {
-                showStatus('⚠️ 请先配置API地址', 'error');
-                return;
-            }
+            const config = getApiConfigOrWarn();
+            if (!config) return;
 
-            const apiKey = localStorage.getItem('voxcpm_api_key');
-            apiUrl = normalizeUrl(apiUrl);
+            const apiUrl = config.apiUrl;
+            const apiKey = config.apiKey;
             const asrUrl = `${apiUrl}/api/v1/asr`;
             
             showStatus('🌍 正在识别录音语言...', 'loading');
@@ -1290,8 +1387,17 @@
             const isChecked = document.getElementById('autoRecognizeSwitch').checked;
             const promptAudio = document.getElementById('promptAudio').files[0];
             
-            if (isChecked && promptAudio) {
+            if (!isChecked) {
+                return;
+            }
+            
+            if (promptAudio) {
                 autoRecognizeAudio();
+                return;
+            }
+            
+            if (recordedAudioBlob) {
+                autoRecognizeRecordedAudio();
             }
         }
 
@@ -1300,8 +1406,17 @@
             const isChecked = document.getElementById('autoLangSwitch').checked;
             const promptAudio = document.getElementById('promptAudio').files[0];
             
-            if (isChecked && promptAudio) {
+            if (!isChecked) {
+                return;
+            }
+            
+            if (promptAudio) {
                 autoDetectLanguage();
+                return;
+            }
+            
+            if (recordedAudioBlob) {
+                autoDetectRecordedLanguage();
             }
         }
 
@@ -1334,20 +1449,14 @@
                 return;
             }
 
-            let apiUrl = localStorage.getItem('voxcpm_api_url');
-            if (!apiUrl) {
-                showStatus('⚠️ 请先在"API配置"标签页配置API地址', 'error');
-                switchTab('config');
-                return;
-            }
+            const config = getApiConfigOrWarn();
+            if (!config) return;
 
-            const apiKey = localStorage.getItem('voxcpm_api_key');
+            const apiUrl = config.apiUrl;
+            const apiKey = config.apiKey;
             const cfgValue = document.getElementById('cfgValue').value;
             const timesteps = document.getElementById('timesteps').value;
             const voiceValue = document.getElementById('voiceSelect').value;
-
-            // 规范化URL
-            apiUrl = normalizeUrl(apiUrl);
             
             // 检查是否选择了自定义音色
             if (voiceValue.startsWith('custom:')) {
@@ -1358,7 +1467,8 @@
                     text,
                     voice_id: voiceId,
                     cfg_value: cfgValue,
-                    inference_timesteps: timesteps
+                    inference_timesteps: timesteps,
+                    ...getAdvancedParams()
                 }, 'generateBtn', 'audioPlayer', 'downloadBtn');
             } else {
                 const ttsUrl = `${apiUrl}/api/v1/tts/audio`;
@@ -1366,9 +1476,30 @@
                     text,
                     cfg_value: cfgValue,
                     inference_timesteps: timesteps,
-                    voice: voiceValue !== 'default' ? voiceValue : undefined
+                    voice: voiceValue !== 'default' ? voiceValue : undefined,
+                    ...getAdvancedParams()
                 }, 'generateBtn', 'audioPlayer', 'downloadBtn');
             }
+        }
+
+        // 读取VoxCPM 2.0高级参数
+        function getAdvancedParams(scope) {
+            const p = {};
+            const prefix = scope === 'clone' ? 'clone' : '';
+            const stab = document.getElementById(prefix ? 'cloneStabilityMode' : 'stabilityMode');
+            if (stab) p.stability_mode = stab.value;
+            const split = document.getElementById(prefix ? 'cloneSentenceSplitCheck' : 'sentenceSplitCheck');
+            if (split) p.sentence_split = split.checked;
+            if (!prefix) {
+                const emo = document.getElementById('emotionMode');
+                if (emo && emo.value === 'auto') {
+                    p.enable_emotion = true;
+                } else if (emo && emo.value !== 'off') {
+                    p.enable_emotion = false;
+                    p.emotion_override = emo.value;
+                }
+            }
+            return p;
         }
 
         // 使用预设音色进行TTS
@@ -1386,6 +1517,18 @@
             formData.append('voice_id', params.voice_id);
             formData.append('cfg_value', params.cfg_value);
             formData.append('inference_timesteps', params.inference_timesteps);
+            if (params.stability_mode !== undefined) {
+                formData.append('stability_mode', params.stability_mode);
+            }
+            if (params.sentence_split !== undefined) {
+                formData.append('sentence_split', params.sentence_split);
+            }
+            if (params.enable_emotion !== undefined) {
+                formData.append('enable_emotion', params.enable_emotion);
+            }
+            if (params.emotion_override !== undefined) {
+                formData.append('emotion_override', params.emotion_override);
+            }
 
             try {
                 const headers = {};
@@ -1434,14 +1577,11 @@
                 return;
             }
 
-            let apiUrl = localStorage.getItem('voxcpm_api_url');
-            if (!apiUrl) {
-                showStatus('⚠️ 请先配置API地址', 'error');
-                return;
-            }
+            const config = getApiConfigOrWarn();
+            if (!config) return;
 
-            const apiKey = localStorage.getItem('voxcpm_api_key');
-            apiUrl = normalizeUrl(apiUrl);
+            const apiUrl = config.apiUrl;
+            const apiKey = config.apiKey;
             const asrUrl = `${apiUrl}/api/v1/asr`;
             
             showStatus('🎤 正在识别参考音频内容...', 'loading');
@@ -1483,14 +1623,11 @@
                 return;
             }
 
-            let apiUrl = localStorage.getItem('voxcpm_api_url');
-            if (!apiUrl) {
-                showStatus('⚠️ 请先配置API地址', 'error');
-                return;
-            }
+            const config = getApiConfigOrWarn();
+            if (!config) return;
 
-            const apiKey = localStorage.getItem('voxcpm_api_key');
-            apiUrl = normalizeUrl(apiUrl);
+            const apiUrl = config.apiUrl;
+            const apiKey = config.apiKey;
             const asrUrl = `${apiUrl}/api/v1/asr`;
             
             showStatus('🌍 正在识别参考音频语言...', 'loading');
@@ -1551,15 +1688,11 @@
                 return;
             }
 
-            let apiUrl = localStorage.getItem('voxcpm_api_url');
-            if (!apiUrl) {
-                showStatus('⚠️ 请先在"API配置"标签页配置API地址', 'error');
-                switchTab('config');
-                return;
-            }
+            const config = getApiConfigOrWarn();
+            if (!config) return;
             
             // 规范化URL并构建TTS端点
-            apiUrl = normalizeUrl(apiUrl);
+            const apiUrl = config.apiUrl;
             const ttsUrl = `${apiUrl}/api/v1/tts/audio`;
 
             // 确定使用哪个音频源：上传的文件或录制的音频
@@ -1570,7 +1703,7 @@
                 return;
             }
 
-            const apiKey = localStorage.getItem('voxcpm_api_key');
+            const apiKey = config.apiKey;
             const cfgValue = document.getElementById('cloneCfgValue').value;
             const timesteps = document.getElementById('cloneTimesteps').value;
 
@@ -1578,7 +1711,8 @@
                 text,
                 cfg_value: cfgValue,
                 inference_timesteps: timesteps,
-                denoise: denoise
+                denoise: denoise,
+                ...getAdvancedParams('clone')
             };
 
             if (audioSource && promptText) {
@@ -1608,6 +1742,18 @@
             
             if (params.denoise !== undefined) {
                 formData.append('denoise', params.denoise);
+            }
+            if (params.stability_mode !== undefined) {
+                formData.append('stability_mode', params.stability_mode);
+            }
+            if (params.sentence_split !== undefined) {
+                formData.append('sentence_split', params.sentence_split);
+            }
+            if (params.enable_emotion !== undefined) {
+                formData.append('enable_emotion', params.enable_emotion);
+            }
+            if (params.emotion_override !== undefined) {
+                formData.append('emotion_override', params.emotion_override);
             }
 
             if (params.voice) {
@@ -2244,6 +2390,13 @@
             setupRangeSlider(); // 更新滑块位置
             
             showStatus('✅ 音频裁剪成功！', 'success');
+            
+            if (document.getElementById('autoRecognizeSwitch').checked) {
+                autoRecognizeRecordedAudio();
+            }
+            if (document.getElementById('autoLangSwitch').checked) {
+                autoDetectRecordedLanguage();
+            }
         }
 
         // 重置到原始音频
